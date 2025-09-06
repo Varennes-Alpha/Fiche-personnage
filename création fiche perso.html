@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Création de Personnage</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #111; color: #eee; }
+    h2 { color: #ff4444; }
+    .section { margin: 15px 0; padding: 10px; border: 1px solid #444; border-radius: 5px; }
+    label { display: inline-block; width: 160px; }
+    input, select { margin: 5px; }
+    .result { background: #222; padding: 10px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Création de Personnage</h2>
+
+  <div class="section">
+    <h3>Informations de base</h3>
+    <label>Nom :</label><input type="text" id="nom"><br>
+    <label>Âge :</label><input type="number" id="age"><br>
+    <label>Alignement :</label>
+    <select id="alignement">
+      <option>Loyal-Bon</option>
+      <option>Loyal-Neutre</option>
+      <option>Loyal-Mauvais</option>
+      <option>Chaotique-Bon</option>
+      <option>Chaotique-Neutre</option>
+      <option>Chaotique-Mauvais</option>
+      <option>Neutre-Bon</option>
+      <option>Neutre-Neutre</option>
+      <option>Neutre-Mauvais</option>
+    </select>
+  </div>
+
+  <div class="section">
+    <h3>Caractéristiques (85 points max)</h3>
+    <label>Force :</label><input type="number" id="for" value="10" min="1" max="20"><br>
+    <label>Agilité :</label><input type="number" id="agi" value="10" min="1" max="20"><br>
+    <label>Constitution :</label><input type="number" id="end" value="10" min="1" max="20"><br>
+    <label>Intelligence :</label><input type="number" id="int" value="10" min="1" max="20"><br>
+    <label>Sagesse :</label><input type="number" id="sag" value="10" min="1" max="20"><br>
+    <label>Volonté :</label><input type="number" id="vol" value="10" min="1" max="20"><br>
+    <label>Charisme :</label><input type="number" id="cha" value="10" min="1" max="20"><br>
+    <p><b>Total :</b> <span id="totalPoints">70</span>/85</p>
+  </div>
+
+<div class="section">
+  <h3>📊 Modificateurs de caractéristiques</h3>
+  <ul id="mods"></ul>
+</div>
+
+<div class="section">
+  <h3>⚔️ Compétences secondaires</h3>
+  <p><input type="checkbox" id="maitrisePil"> Pilotage (INT+SAG) : <span id="pil"></span></p>
+  <p><input type="checkbox" id="maitriseAth"> Athlétisme (FOR) : <span id="ath"></span></p>
+  <p><input type="checkbox" id="maitriseInf"> Infiltration (AGI) : <span id="inf"></span></p>
+  <p><input type="checkbox" id="maitriseTec"> Technologie (INT) : <span id="tec"></span></p>
+  <p><input type="checkbox" id="maitrisePer"> Perception (SAG) : <span id="per"></span></p>
+  <p><input type="checkbox" id="maitrisePsy"> Psy/Æther (VOL+SAG) : <span id="psy"></span></p>
+  <p><input type="checkbox" id="maitriseConn"> Connaissance (SAG ou INT) : <span id="conn"></span></p>
+  <p><input type="checkbox" id="maitriseSur"> Survie (SAG+END) : <span id="sur"></span></p>
+  <p><input type="checkbox" id="maitrisePers"> Persuasion (CHA) : <span id="pers"></span></p>
+  <p><input type="checkbox" id="maitriseInti"> Intimidation (CHA) : <span id="inti"></span></p>
+  <p><input type="checkbox" id="maitriseVolB"> Volonter Brute (VOL) : <span id="volb"></span></p>
+  <p><input type="checkbox" id="maitriseConc"> Concentration (VOL+END) : <span id="conc"></span></p>
+</div>
+
+
+  <div class="section">
+    <h3>Armes (5 points max)</h3>
+    <label>Épée :</label><input type="number" id="epée" value="0" min="0" max="5"><br>
+    <label>Épée longue :</label><input type="number" id="épéeLongue" value="0" min="0" max="5"><br>
+    <label>Lance :</label><input type="number" id="lance" value="0" min="0" max="5"><br>
+    <label>Faux / exotique :</label><input type="number" id="faux" value="0" min="0" max="5"><br>
+    <label>Armes de poing :</label><input type="number" id="poing" value="0" min="0" max="5"><br>
+    <label>Fusil d’assaut :</label><input type="number" id="fusil" value="0" min="0" max="5"><br>
+    <label>Fusils lourds :</label><input type="number" id="sniper" value="0" min="0" max="5"><br>
+    <label>Explosifs / techno :</label><input type="number" id="explosif" value="0" min="0" max="5"><br>
+    <p><b>Total armes :</b> <span id="totalArmes">0</span>/5</p>
+  </div>
+
+  <button onclick="genererFiche()">Générer Fiche</button>
+
+  <div id="fiche" class="result"></div>
+
+  <script>
+    function calculTotal() {
+      let total = 0;
+      ["for","agi","end","int","sag","vol","cha"].forEach(id => total += parseInt(document.getElementById(id).value));
+      document.getElementById("totalPoints").innerText = total;
+    }
+    function calculArmes() {
+      let total = 0;
+      ["epée","épéeLongue","lance","faux","poing","fusil","sniper","explosif"].forEach(id => total += parseInt(document.getElementById(id).value));
+      document.getElementById("totalArmes").innerText = total;
+    }
+    document.querySelectorAll("input").forEach(el => el.addEventListener("input", ()=>{calculTotal();calculArmes();}));
+    calculTotal(); calculArmes();
+
+    function genererFiche() {
+      let end = parseInt(document.getElementById("end").value);
+      let vol = parseInt(document.getElementById("vol").value);
+      let fiche = `
+        <h3>📌 Fiche de ${document.getElementById("nom").value}</h3>
+        <p><b>Âge :</b> ${document.getElementById("age").value}</p>
+        <p><b>Alignement :</b> ${document.getElementById("alignement").value}</p>
+        <p><b>Caractéristiques :</b> FOR ${document.getElementById("for").value}, AGI ${document.getElementById("agi").value}, END ${end}, INT ${document.getElementById("int").value}, SAG ${document.getElementById("sag").value}, VOL ${vol}, CHA ${document.getElementById("cha").value}</p>
+        <p><b>PV :</b> ${end*2} | <b>PA :</b> ${vol*5}</p>
+        <p><b>Répartition des armes :</b> Épée ${document.getElementById("epée").value}, Épée longue ${document.getElementById("épéeLongue").value}, Lance ${document.getElementById("lance").value}, Faux ${document.getElementById("faux").value}, Poing ${document.getElementById("poing").value}, Fusil ${document.getElementById("fusil").value}, Sniper ${document.getElementById("sniper").value}, Explosifs ${document.getElementById("explosif").value}</p>
+      `;
+      document.getElementById("fiche").innerHTML = fiche;
+    }
+	
+	function modificateur(score) {
+  return Math.floor((score - 10) / 2);
+}
+
+function majMods() {
+  let scores = {
+    for: parseInt(document.getElementById("for").value),
+    agi: parseInt(document.getElementById("agi").value),
+    end: parseInt(document.getElementById("end").value),
+    int: parseInt(document.getElementById("int").value),
+    sag: parseInt(document.getElementById("sag").value),
+    vol: parseInt(document.getElementById("vol").value),
+    cha: parseInt(document.getElementById("cha").value),
+  };
+
+  // Affichage des modificateurs
+  let out = "";
+  for (let c in scores) {
+    let m = modificateur(scores[c]);
+    out += `<li>${c.toUpperCase()} ${scores[c]} → ${m >= 0 ? "+" : ""}${m}</li>`;
+  }
+  document.getElementById("mods").innerHTML = out;
+
+  // Calcul compétences secondaires
+  let bonusM = 2; // bonus de maîtrise fixe au début
+  let f = modificateur(scores.for);
+  let a = modificateur(scores.agi);
+  let i = modificateur(scores.int);
+  let s = modificateur(scores.sag);
+  let v = modificateur(scores.vol);
+  let c = modificateur(scores.cha);
+  let e = modificateur(scores.end);
+  
+  document.getElementById("pil").innerText = (f+i) + (document.getElementById("maitrisePil").checked ? bonusM : 0);
+  document.getElementById("ath").innerText = f + (document.getElementById("maitriseAth").checked ? bonusM : 0);
+  document.getElementById("inf").innerText = a + (document.getElementById("maitriseInf").checked ? bonusM : 0);
+  document.getElementById("tec").innerText = i + (document.getElementById("maitriseTec").checked ? bonusM : 0);
+  document.getElementById("per").innerText = s + (document.getElementById("maitrisePer").checked ? bonusM : 0);
+  document.getElementById("psy").innerText = (v+s) + (document.getElementById("maitrisePsy").checked ? bonusM : 0);
+  document.getElementById("conn").innerText = i + (document.getElementById("maitriseConn").checked ? bonusM : 0);
+  document.getElementById("sur").innerText = (e+s) + (document.getElementById("maitriseSur").checked ? bonusM : 0);
+  document.getElementById("pers").innerText = c + (document.getElementById("maitrisePers").checked ? bonusM : 0);
+  document.getElementById("inti").innerText = c + (document.getElementById("maitriseInti").checked ? bonusM : 0);
+  document.getElementById("volb").innerText = v + (document.getElementById("maitriseVolB").checked ? bonusM : 0);
+  document.getElementById("conc").innerText = (v+e) + (document.getElementById("maitriseConc").checked ? bonusM : 0);
+}
+
+// Recalcule en permanence
+document.querySelectorAll("input").forEach(el => el.addEventListener("input", majMods));
+document.querySelectorAll("checkbox").forEach(el => el.addEventListener("change", majMods));
+majMods();
+
+  </script>
+  
+  
